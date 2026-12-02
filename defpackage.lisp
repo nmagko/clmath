@@ -62,6 +62,7 @@
    #:setplot3D
    #:setplotwr
    #:setplot3Dwr
+   #:setplot3Dll
    #:showplots
    #:plotfn
    ;; lwm

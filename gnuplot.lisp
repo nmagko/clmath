@@ -259,6 +259,56 @@
       (setq *gnuplot-cache-stat* t))
   )
 
+;; Queue sphere surfaces for SHOWPLOTS, using center and radius lists X Y Z R.
+;; LATITUDES and LONGITUDES are mesh subdivision counts.
+(defun setplot3Dll (X Y Z R &optional (TYPE "pm3d") (SCRIPT "")
+                              (LATITUDES 16) (LONGITUDES 24))
+  "Queue sphere surfaces for SHOWPLOTS, using center and radius lists X Y Z R.
+LATITUDES and LONGITUDES are mesh subdivision counts.
+Each sphere is a separate dataset. Single blank lines separate mesh rows.
+TYPE defaults to pm3d. Lines can be used for a surface wireframe.
+SCRIPT is evaluated after the default surface settings, before plotting."
+  (check-type LATITUDES (integer 2 *))
+  (check-type LONGITUDES (integer 3 *))
+  (unless (and X (= (length X) (length Y) (length Z) (length R)))
+    (error "X, Y, Z and R must be nonempty lists of equal length."))
+  (unless (every (lambda (r) (and (realp r) (plusp r))) R)
+    (error "Sphere radii must be positive real numbers."))
+  ;; Match the existing interface's temporary-file and plot-cache conventions.
+  (setq *gnuplot-cache-name*
+        (concatenate 'string *gnuplot-cache-path* "/gnuplot-"
+                     (write-to-string (+ 1000 (random 9000))) ".dat"))
+  (with-open-file (out *gnuplot-cache-name* :direction :output
+                       :if-exists :supersede :if-does-not-exist :create)
+    (loop for cx in X for cy in Y for cz in Z for radius in R
+          do (loop for i from 0 to LATITUDES
+                   for latitude = (* pi (/ i LATITUDES))
+                   ;; Force exact poles rather than tiny roundoff rings.
+                   for rho = (if (or (= i 0) (= i LATITUDES))
+                                 0d0 (* radius (sin latitude)))
+                   for height = (+ cz (* radius (cos latitude)))
+                   do (loop for j from 0 to LONGITUDES
+                            ;; Repeat longitude zero to close the mesh seam.
+                            for longitude = (* 2d0 pi (/ (mod j LONGITUDES)
+                                                         LONGITUDES))
+                            do (format out "~,12F ~,12F ~,12F~%"
+                                       (+ cx (* rho (cos longitude)))
+                                       (+ cy (* rho (sin longitude)))
+                                       height))
+                   (terpri out))
+          ;; Two blank lines separate spheres, preventing connecting facets.
+          (terpri out)))
+  (unless *gnuplot-cache-stat*
+    (setq *gnuplot-cache-show*
+          (concatenate 'string *gnuplot-cache-path* "/gnuplot-"
+                       (write-to-string (+ 1000 (random 9000))) ".plt")))
+  (with-open-file (out *gnuplot-cache-show* :direction :output
+                       :if-exists :append :if-does-not-exist :create)
+    (format out "unset parametric; set view equal xyz; set pm3d depthorder; set style fill solid 1.0; ~A; ~A ~S using 1:2:3 with ~A notitle~%"
+            SCRIPT (if *gnuplot-cache-stat* "replot" "splot")
+            *gnuplot-cache-name* TYPE))
+  (setq *gnuplot-cache-stat* t))
+
 ;; The function showplots shows the plots previously defined by the setplot
 ;; functions.
 (defun showplots ()
