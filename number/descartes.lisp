@@ -53,9 +53,3 @@
         (values nil nil))))
 
 (setf (fdefinition 'descartes-3d) #'descartes-3d-5th)
-
-(defun descartes-3d-6th (b1 b2 b3 b4 b5)
-  "Deprecated: Descartes' theorem in 3D has five spheres, not six.
-   Use DESCARTES-3D-5TH with four curvatures, or reflect a known sphere."
-  (declare (ignore b1 b2 b3 b4 b5))
-  (error "No sixth-sphere Descartes formula in 3D. Use DESCARTES-3D-5TH."))

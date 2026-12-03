@@ -259,15 +259,17 @@
       (setq *gnuplot-cache-stat* t))
   )
 
-;; Queue sphere surfaces for SHOWPLOTS, using center and radius lists X Y Z R.
-;; LATITUDES and LONGITUDES are mesh subdivision counts.
+;; The setplot3Dll function queue sphere surfaces for showplots. It uses
+;; center and radius lists X Y Z R. Latitudes & longitudes are mesh
+;; subdivision counts.
 (defun setplot3Dll (X Y Z R &optional (TYPE "pm3d") (SCRIPT "")
                               (LATITUDES 16) (LONGITUDES 24))
-  "Queue sphere surfaces for SHOWPLOTS, using center and radius lists X Y Z R.
-LATITUDES and LONGITUDES are mesh subdivision counts.
-Each sphere is a separate dataset. Single blank lines separate mesh rows.
-TYPE defaults to pm3d. Lines can be used for a surface wireframe.
-SCRIPT is evaluated after the default surface settings, before plotting."
+  "The setplot3Dll function queue sphere surfaces for showplots. It uses
+center and radius lists X Y Z R. Latitudes & longitudes are mesh
+subdivision counts. Each sphere is a separate dataset. Single blank
+lines separate mesh rows.  TYPE defaults to pm3d. Lines can be used for
+a surface wireframe.  SCRIPT is evaluated after the default surface
+settings, before plotting."
   (check-type LATITUDES (integer 2 *))
   (check-type LONGITUDES (integer 3 *))
   (unless (and X (= (length X) (length Y) (length Z) (length R)))
